@@ -1,6 +1,7 @@
 import pygame
 from game.constants import (
-    COLS, ROWS, PLAYER_SPEED, PLAYER_MOVE_INTERVAL, PLAYER_FIRE_INTERVAL, COLOR_PLAYER,
+    COLS, ROWS, PLAYER_SPEED, PLAYER_MOVE_INTERVAL, PLAYER_FIRE_INTERVAL,
+    PLAYER_INVINCIBLE_FRAMES, PLAYER_BLINK_INTERVAL, COLOR_PLAYER,
 )
 from game.renderer import Renderer
 
@@ -22,10 +23,25 @@ HITBOX_H = 2
 
 class Player:
     def __init__(self, col: int, row: int):
+        self.start_col = col
+        self.start_row = row
         self.col = col
         self.row = row
         self.fire_cooldown = 0
         self.move_cooldown = 0
+        self.invincible = 0
+
+    @property
+    def is_invincible(self) -> bool:
+        return self.invincible > 0
+
+    def hit(self):
+        self.invincible = PLAYER_INVINCIBLE_FRAMES
+
+    def respawn(self):
+        self.col = self.start_col
+        self.row = self.start_row
+        self.invincible = PLAYER_INVINCIBLE_FRAMES
 
     @property
     def hitbox(self) -> tuple[int, int, int, int]:
@@ -38,6 +54,8 @@ class Player:
     def update(self, keys):
         self.move_cooldown -= 1
         self.fire_cooldown -= 1
+        if self.invincible > 0:
+            self.invincible -= 1
 
         if self.move_cooldown <= 0:
             dx, dy = 0, 0
@@ -62,4 +80,6 @@ class Player:
         return False
 
     def draw(self, renderer: Renderer, surface):
+        if self.invincible > 0 and (self.invincible // PLAYER_BLINK_INTERVAL) % 2 == 1:
+            return
         renderer.draw_text_block(surface, self.col, self.row, SHIP_ART, COLOR_PLAYER)

@@ -38,3 +38,9 @@ COLOR_ENEMY_HIT = (255, 255, 255)
 COLOR_STAR = (80, 80, 80)
 COLOR_STAR_BRIGHT = (160, 160, 160)
 COLOR_EXPLOSION = (255, 180, 0)
+COLOR_HUD = (200, 200, 200)
+
+# Player state
+PLAYER_LIVES = 3
+PLAYER_INVINCIBLE_FRAMES = 90    # 1.5 seconds at 60FPS
+PLAYER_BLINK_INTERVAL = 6        # blink every N frames during invincibility
